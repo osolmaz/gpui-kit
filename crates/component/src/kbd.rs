@@ -152,9 +152,13 @@ impl Kbd {
     ///
     /// macOS/iOS: https://support.apple.com/en-us/HT201236
     /// Windows/Linux: https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec
+    ///
+    /// On macOS and iOS a space separates the parts (`⇧ ⌘ Z`), so that a
+    /// glyph does not crowd the letter after it; elsewhere a `+` does
+    /// (`Ctrl+Shift+Z`).
     pub fn format_for_os(key: &Keystroke, os: OperatingSystem) -> String {
         let is_apple = matches!(os, OperatingSystem::Mac | OperatingSystem::Ios);
-        let separator = if is_apple { "" } else { "+" };
+        let separator = if is_apple { " " } else { "+" };
 
         let mut parts = vec![];
 
@@ -277,42 +281,48 @@ mod tests {
         use gpui::Keystroke;
 
         if cfg!(target_os = "macos") {
-            assert_eq!(Kbd::format(&Keystroke::parse("cmd-a").unwrap()), "⌘A");
-            assert_eq!(Kbd::format(&Keystroke::parse("cmd--").unwrap()), "⌘-");
-            assert_eq!(Kbd::format(&Keystroke::parse("cmd-+").unwrap()), "⌘+");
-            assert_eq!(Kbd::format(&Keystroke::parse("cmd-enter").unwrap()), "⌘⏎");
-            assert_eq!(Kbd::format(&Keystroke::parse("cmd-f12").unwrap()), "⌘F12");
+            assert_eq!(Kbd::format(&Keystroke::parse("cmd-a").unwrap()), "⌘ A");
+            assert_eq!(Kbd::format(&Keystroke::parse("cmd--").unwrap()), "⌘ -");
+            assert_eq!(Kbd::format(&Keystroke::parse("cmd-+").unwrap()), "⌘ +");
+            assert_eq!(Kbd::format(&Keystroke::parse("cmd-enter").unwrap()), "⌘ ⏎");
+            assert_eq!(Kbd::format(&Keystroke::parse("cmd-f12").unwrap()), "⌘ F12");
             assert_eq!(
                 Kbd::format(&Keystroke::parse("shift-pagedown").unwrap()),
-                "⇧Page Down"
+                "⇧ Page Down"
             );
             assert_eq!(
                 Kbd::format(&Keystroke::parse("shift-pageup").unwrap()),
-                "⇧Page Up"
+                "⇧ Page Up"
             );
             assert_eq!(
                 Kbd::format(&Keystroke::parse("shift-space").unwrap()),
-                "⇧Space"
+                "⇧ Space"
             );
-            assert_eq!(Kbd::format(&Keystroke::parse("cmd-ctrl-a").unwrap()), "⌃⌘A");
+            assert_eq!(
+                Kbd::format(&Keystroke::parse("cmd-ctrl-a").unwrap()),
+                "⌃ ⌘ A"
+            );
             assert_eq!(
                 Kbd::format(&Keystroke::parse("cmd-alt-backspace").unwrap()),
-                "⌥⌘⌫"
+                "⌥ ⌘ ⌫"
             );
             assert_eq!(
                 Kbd::format(&Keystroke::parse("shift-delete").unwrap()),
-                "⇧⌫"
+                "⇧ ⌫"
             );
             assert_eq!(
                 Kbd::format(&Keystroke::parse("cmd-ctrl-shift-a").unwrap()),
-                "⌃⇧⌘A"
+                "⌃ ⇧ ⌘ A"
             );
             assert_eq!(
                 Kbd::format(&Keystroke::parse("cmd-ctrl-shift-alt-a").unwrap()),
-                "⌃⌥⇧⌘A"
+                "⌃ ⌥ ⇧ ⌘ A"
             );
-            assert_eq!(Kbd::format(&Keystroke::parse("fn-a").unwrap()), "fnA");
-            assert_eq!(Kbd::format(&Keystroke::parse("fn-ctrl-a").unwrap()), "fn⌃A");
+            assert_eq!(Kbd::format(&Keystroke::parse("fn-a").unwrap()), "fn A");
+            assert_eq!(
+                Kbd::format(&Keystroke::parse("fn-ctrl-a").unwrap()),
+                "fn ⌃ A"
+            );
         } else {
             assert_eq!(Kbd::format(&Keystroke::parse("a").unwrap()), "A");
             assert_eq!(Kbd::format(&Keystroke::parse("ctrl-a").unwrap()), "Ctrl+A");
@@ -362,76 +372,76 @@ mod tests {
                 &Keystroke::parse_with_os("secondary-o", OperatingSystem::Mac).unwrap(),
                 OperatingSystem::Mac
             ),
-            "⌘O"
+            "⌘ O"
         );
         assert_eq!(
             Kbd::format_for_os(
                 &Keystroke::parse_with_os("secondary-shift-e", OperatingSystem::Mac).unwrap(),
                 OperatingSystem::Mac
             ),
-            "⇧⌘E"
+            "⇧ ⌘ E"
         );
 
         for apple in [OperatingSystem::Mac, OperatingSystem::Ios] {
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-a").unwrap(), apple),
-                "⌘A"
+                "⌘ A"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd--").unwrap(), apple),
-                "⌘-"
+                "⌘ -"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-+").unwrap(), apple),
-                "⌘+"
+                "⌘ +"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-enter").unwrap(), apple),
-                "⌘⏎"
+                "⌘ ⏎"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-f12").unwrap(), apple),
-                "⌘F12"
+                "⌘ F12"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("shift-pagedown").unwrap(), apple),
-                "⇧Page Down"
+                "⇧ Page Down"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("shift-pageup").unwrap(), apple),
-                "⇧Page Up"
+                "⇧ Page Up"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("shift-space").unwrap(), apple),
-                "⇧Space"
+                "⇧ Space"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-ctrl-a").unwrap(), apple),
-                "⌃⌘A"
+                "⌃ ⌘ A"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-alt-backspace").unwrap(), apple),
-                "⌥⌘⌫"
+                "⌥ ⌘ ⌫"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("shift-delete").unwrap(), apple),
-                "⇧⌫"
+                "⇧ ⌫"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-ctrl-shift-a").unwrap(), apple),
-                "⌃⇧⌘A"
+                "⌃ ⇧ ⌘ A"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("cmd-ctrl-shift-alt-a").unwrap(), apple),
-                "⌃⌥⇧⌘A"
+                "⌃ ⌥ ⇧ ⌘ A"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("fn-a").unwrap(), apple),
-                "fnA"
+                "fn A"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("fn-ctrl-a").unwrap(), apple),
-                "fn⌃A"
+                "fn ⌃ A"
             );
             assert_eq!(
                 Kbd::format_for_os(&Keystroke::parse("escape").unwrap(), apple),
@@ -562,7 +572,7 @@ mod tests {
         let stroke = Keystroke::parse("cmd-a").unwrap();
         assert_eq!(
             Kbd::new(stroke.clone()).text(OperatingSystem::Mac).as_ref(),
-            "⌘A"
+            "⌘ A"
         );
         assert_eq!(
             Kbd::new(stroke).text(OperatingSystem::Windows).as_ref(),
