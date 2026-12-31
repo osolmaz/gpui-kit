@@ -55,9 +55,11 @@ mod group;
 mod state;
 mod textarea;
 pub use editor::Editor;
+#[cfg(feature = "regex")]
+pub use gpui_base::input::IndentationRules;
 pub use gpui_base::input::{
-    AutoClosingPair, BracketPair, IndentationRules, LanguageProvider, SyntaxContext,
-    SyntaxContextProvider, set_language_config, set_language_provider,
+    AutoClosingPair, BracketPair, LanguageProvider, SyntaxContext, SyntaxContextProvider,
+    set_language_config, set_language_provider,
 };
 pub use group::*;
 pub use input::*;

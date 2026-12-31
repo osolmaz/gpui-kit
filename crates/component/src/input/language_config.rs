@@ -2,8 +2,12 @@
 
 pub use gpui_base::input::language_config::LanguageConfig;
 
-use gpui_base::input::{AutoClosingPair, BracketPair, IndentationRules, SyntaxContext};
+#[cfg(feature = "regex")]
+use gpui_base::input::IndentationRules;
+use gpui_base::input::{AutoClosingPair, BracketPair, SyntaxContext};
+#[cfg(feature = "regex")]
 use regex::Regex;
+#[cfg(feature = "regex")]
 use std::sync::LazyLock;
 
 struct ComponentLanguages {
@@ -43,8 +47,10 @@ pub(crate) fn init(cx: &mut gpui::App) {
 
 /// Language editing defaults. Editor preferences are stored separately on EditorState.
 /// Unknown languages use structural bracket indentation; only Python treats a colon
-/// as a block opener. Plain text has no structural or automatic pairs.
+/// as a block opener, and only with the `regex` feature. Plain text has no structural
+/// or automatic pairs.
 fn default_language_config(language: &str) -> LanguageConfig {
+    #[cfg(feature = "regex")]
     static PYTHON_INDENT: LazyLock<IndentationRules> = LazyLock::new(|| {
         IndentationRules::new(
             Regex::new(r"[\{\(\[:]\s*$").unwrap(),
@@ -66,6 +72,7 @@ fn default_language_config(language: &str) -> LanguageConfig {
                 .into_iter()
                 .map(|p| p.not_in([SyntaxContext::String, SyntaxContext::Comment])),
             ),
+        #[cfg(feature = "regex")]
         "python" => LanguageConfig::default().indentation_rules(PYTHON_INDENT.clone()),
         _ => LanguageConfig::default(),
     }
@@ -80,6 +87,7 @@ mod tests {
         let rules = default_language_config("text");
         assert!(rules.brackets.is_empty());
         assert!(rules.auto_closing_pairs.unwrap().is_empty());
+        #[cfg(feature = "regex")]
         assert!(rules.indentation_rules.is_none());
     }
 
@@ -95,6 +103,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "regex")]
     #[test]
     fn colon_indentation_is_language_specific() {
         assert!(

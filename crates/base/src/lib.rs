@@ -79,6 +79,7 @@ mod styled;
 mod switch;
 mod table;
 mod tabs;
+#[cfg(feature = "text-view")]
 pub mod text;
 mod text_boundary;
 mod text_selection;
@@ -206,6 +207,7 @@ pub use switch::{
 };
 pub use table::{Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow};
 pub use tabs::{Tab, TabStyles, Tabs};
+#[cfg(feature = "text-view")]
 pub use text::{
     CaretAffinity, InlineElement, InlineRenderContext, MarkdownExtensions, MarkdownNode,
     MarkdownParseContext, MarkdownPlugin, RangeHighlight, RangeHighlightError, RenderedText,
@@ -276,6 +278,7 @@ pub fn init(cx: &mut App) {
     input::init(cx);
     tree::init(cx);
     grid_layout::init(cx);
+    #[cfg(feature = "text-view")]
     text::init(cx);
     root::init(cx);
 }

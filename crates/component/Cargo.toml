@@ -15,10 +15,17 @@ edition.workspace = true
 doctest = false
 
 [features]
-default = ["gpui-pre"]
+default = ["gpui-pre", "regex", "text-view"]
 # The default engine, Zed's GPUI through the `gpui-pre` crates. Turn default
 # features off and enable `gpui-fast` instead to build without it.
 gpui-pre = ["dep:gpui", "gpui-fast?/windows-manifest-provided-by-host", "gpui-base/gpui-pre", "gpui-kit-assets/gpui-pre"]
+# Regular expressions in inputs and the indentation patterns of the code
+# editor's languages. Without it, the code editor indents after brackets only.
+regex = ["gpui-base/regex", "dep:regex"]
+# The rich text view, `text::TextView`, with its Markdown and HTML parsers.
+# Without it, `Text` holds plain strings only and the code editor's popovers
+# show their Markdown as plain text.
+text-view = ["gpui-base/text-view", "dep:markdown"]
 gpui-fast = ["dep:gpui-fast", "gpui-base/gpui-fast", "gpui-kit-assets/gpui-fast"]
 test-support = ["gpui?/test-support", "gpui-base/test-support", "gpui-fast?/test-support"]
 decimal = ["gpui-base/decimal"]
@@ -131,7 +138,7 @@ unicode-width = "0.2"
 unicode-segmentation = "1"
 unicode-bidi = "0.3.18"
 similar = { version = "2.7", features = ["unicode"] }
-regex = "1"
+regex = { version = "1", optional = true }
 anyhow.workspace = true
 gpui = { workspace = true, optional = true }
 gpui-fast = { workspace = true, optional = true }
@@ -150,7 +157,7 @@ smallvec.workspace = true
 sum-tree.workspace = true
 tracing.workspace = true
 log.workspace = true
-markdown = { version = "1.0.0", features = ["serde"] }
+markdown = { version = "1.0.0", features = ["serde"], optional = true }
 
 enum-iterator = "2.1.0"
 itertools = "0.14.0"

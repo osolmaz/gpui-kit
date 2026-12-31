@@ -211,9 +211,7 @@ impl TaskToggleEvent {
     }
 }
 
-/// Kept by the element only, so unlike the handlers the state carries, it
-/// may hold a `ScrollHandle`.
-pub(crate) type RevealHandlerFn = dyn Fn(Bounds<Pixels>, &mut Window, &mut App);
+pub(crate) use crate::selectable_text::RevealHandlerFn;
 
 /// Make a linked image activate its link on primary and auxiliary clicks.
 pub(super) fn linked_image(

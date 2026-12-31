@@ -16,7 +16,7 @@ edition.workspace = true
 workspace = true
 
 [features]
-default = ["gpui-pre", "component", "assets", "x11", "web-threads"]
+default = ["gpui-pre", "component", "assets", "x11", "web-threads", "regex", "text-view"]
 # The default engine, Zed's GPUI through the `gpui-pre` crates. Turn default
 # features off and enable `gpui-fast` instead to build without it.
 gpui-pre = ["dep:gpui", "gpui-fast?/windows-manifest-provided-by-host", "dep:gpui_platform", "dep:gpui_web", "gpui-base/gpui-pre", "gpui-component?/gpui-pre", "gpui-kit-assets?/gpui-pre"]
@@ -29,6 +29,12 @@ web-threads = ["gpui_platform?/multithreaded", "gpui_web?/multithreaded", "gpui-
 gpui-fast = ["dep:gpui-fast", "dep:gpui-fast-platform", "dep:gpui-fast-web", "gpui-base/gpui-fast", "gpui-component?/gpui-fast", "gpui-kit-assets?/gpui-fast"]
 # The styled component library, `gpui_kit::component`. Initializes `gpui-base` too.
 component = ["dep:gpui-component"]
+# Regular expressions in inputs and the indentation patterns of the code
+# editor's languages, in `gpui-base` and `gpui-component`.
+regex = ["gpui-base/regex", "gpui-component?/regex"]
+# The rich text view (`TextView`) with its Markdown and HTML parsers, in
+# `gpui-base` and `gpui-component`. Without it, `Text` holds plain strings.
+text-view = ["gpui-base/text-view", "gpui-component?/text-view"]
 # The default icon set for `gpui-component`, `gpui_kit::assets`.
 assets = ["dep:gpui-kit-assets", "gpui-kit-assets/bundled"]
 # GPUI's test harness, native-platform rendering, and Kit UI test helpers.

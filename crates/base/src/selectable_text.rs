@@ -6,9 +6,11 @@ use gpui::{
     SharedString, StyledText, Subscription, TextStyleRefinement, Window, transparent_black,
 };
 
-use crate::{
-    TextSelectionHandle, TextSelectionRegistration, TextSelectionRun, text::RevealHandlerFn,
-};
+use crate::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
+
+/// Scrolls the bounds of a revealed range into view. Kept by the element
+/// only, so unlike the handlers a state carries, it may hold a `ScrollHandle`.
+pub(crate) type RevealHandlerFn = dyn Fn(Bounds<Pixels>, &mut Window, &mut App);
 
 /// Plain text that participates in the window-scoped [`TextSelection`](crate::TextSelection).
 ///

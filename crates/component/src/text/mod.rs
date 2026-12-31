@@ -1,39 +1,56 @@
 //! Compatibility facade for rich text now owned by `gpui-base`.
+//!
+//! Without the `text-view` feature only [`Text`] is left, holding plain
+//! strings.
 
+#[cfg(feature = "text-view")]
 mod compat;
+mod content;
+#[cfg(feature = "text-view")]
 mod frontmatter;
+#[cfg(feature = "text-view")]
 mod style;
 
+#[cfg(feature = "text-view")]
 pub use compat::{
-    Text, TextView, TextViewLayoutState, TextViewPlugin, TextViewPrepaintState, html, markdown,
+    TextView, TextViewLayoutState, TextViewPlugin, TextViewPrepaintState, html, markdown,
 };
+pub use content::Text;
+#[cfg(feature = "text-view")]
 pub use frontmatter::FrontmatterPlugin;
+#[cfg(feature = "text-view")]
 pub use gpui_base::text::{
     CaretAffinity, InlineElement, InlineRenderContext, MarkdownBlockParserFn,
     MarkdownBlockRenderFn, MarkdownExtensions, MarkdownNode, MarkdownParseContext, MarkdownPlugin,
     RangeHighlight, RangeHighlightError, RenderedText, SelectionFormat, SourceHit, TableData,
     TaskToggleEvent, TextViewMotion, TextViewState, markdown_ast,
 };
+#[cfg(feature = "text-view")]
 pub use style::TextViewStyle;
 
-#[cfg(any(feature = "tree-sitter", feature = "syntect"))]
+#[cfg(all(
+    feature = "text-view",
+    any(feature = "tree-sitter", feature = "syntect")
+))]
 use std::cell::RefCell;
-#[cfg(feature = "tree-sitter")]
+#[cfg(all(feature = "text-view", feature = "tree-sitter"))]
 use std::collections::HashMap;
 
+#[cfg(feature = "text-view")]
 use gpui::Styled as _;
-#[cfg(feature = "tree-sitter")]
+#[cfg(all(feature = "text-view", feature = "tree-sitter"))]
 use gpui_base::input::{InputEdit, Point, RopeExt as _};
-#[cfg(feature = "tree-sitter")]
+#[cfg(all(feature = "text-view", feature = "tree-sitter"))]
 use ropey::Rope;
 
-#[cfg(feature = "tree-sitter")]
+#[cfg(all(feature = "text-view", feature = "tree-sitter"))]
 use crate::highlighter::{LanguageRegistry, SyntaxHighlighter};
 
-#[cfg(test)]
+#[cfg(all(test, feature = "text-view"))]
 mod window_selection;
 
 /// Derives the Base rich-text style installed by the component theme adapter.
+#[cfg(feature = "text-view")]
 pub(crate) fn base_text_view_style(theme: &crate::Theme) -> gpui_base::TextViewStyle {
     let radius = theme.semantic_tokens().radius.md;
     let mut table = gpui::StyleRefinement::default();
@@ -66,6 +83,7 @@ pub(crate) fn base_text_view_style(theme: &crate::Theme) -> gpui_base::TextViewS
         .with_dark(theme.is_dark())
 }
 
+#[cfg(feature = "text-view")]
 pub(crate) fn install_text_view_defaults(theme: &crate::Theme, cx: &mut gpui::App) {
     // Component's Root sets the theme foreground, so every container that
     // sets its own text color is one a text view should follow.
@@ -81,7 +99,7 @@ pub(crate) fn install_text_view_defaults(theme: &crate::Theme, cx: &mut gpui::Ap
     defaults.install(cx);
 }
 
-#[cfg(feature = "tree-sitter")]
+#[cfg(all(feature = "text-view", feature = "tree-sitter"))]
 pub(crate) fn component_code_block_highlighter(
     highlight_theme: std::sync::Arc<crate::highlighter::HighlightTheme>,
 ) -> impl Fn(&gpui_base::text::CodeBlock) -> Vec<(std::ops::Range<usize>, gpui::HighlightStyle)>
@@ -128,7 +146,11 @@ pub(crate) fn component_code_block_highlighter(
 
 /// The syntect counterpart: syntect keeps no state between calls, and the
 /// highlights of an unchanged block are cached by the text view itself.
-#[cfg(all(feature = "syntect", not(feature = "tree-sitter")))]
+#[cfg(all(
+    feature = "text-view",
+    feature = "syntect",
+    not(feature = "tree-sitter")
+))]
 pub(crate) fn component_code_block_highlighter(
     highlight_theme: std::sync::Arc<crate::highlighter::HighlightTheme>,
 ) -> impl Fn(&gpui_base::text::CodeBlock) -> Vec<(std::ops::Range<usize>, gpui::HighlightStyle)>
@@ -146,7 +168,10 @@ pub(crate) fn component_code_block_highlighter(
 }
 
 /// The type [`shared_code_block_highlighter`] returns.
-#[cfg(any(feature = "tree-sitter", feature = "syntect"))]
+#[cfg(all(
+    feature = "text-view",
+    any(feature = "tree-sitter", feature = "syntect")
+))]
 pub(crate) type SharedCodeBlockHighlighter = dyn Fn(&gpui_base::text::CodeBlock) -> Vec<(std::ops::Range<usize>, gpui::HighlightStyle)>
     + Send
     + Sync;
@@ -163,7 +188,10 @@ pub(crate) type SharedCodeBlockHighlighter = dyn Fn(&gpui_base::text::CodeBlock)
 /// Entries are also keyed on the [`LanguageRegistry`] generation: registering
 /// a language drops them, so the next frame gets a new highlighter and code
 /// blocks painted before the language existed are highlighted again.
-#[cfg(any(feature = "tree-sitter", feature = "syntect"))]
+#[cfg(all(
+    feature = "text-view",
+    any(feature = "tree-sitter", feature = "syntect")
+))]
 pub(crate) fn shared_code_block_highlighter(
     highlight_theme: &std::sync::Arc<crate::highlighter::HighlightTheme>,
 ) -> std::sync::Arc<SharedCodeBlockHighlighter> {
@@ -176,7 +204,10 @@ pub(crate) fn shared_code_block_highlighter(
 }
 
 /// [`shared_code_block_highlighter`] at an explicit registry `generation`.
-#[cfg(any(feature = "tree-sitter", feature = "syntect"))]
+#[cfg(all(
+    feature = "text-view",
+    any(feature = "tree-sitter", feature = "syntect")
+))]
 fn shared_code_block_highlighter_at(
     highlight_theme: &std::sync::Arc<crate::highlighter::HighlightTheme>,
     generation: u64,
@@ -219,7 +250,7 @@ fn shared_code_block_highlighter_at(
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "text-view"))]
 mod tests {
     use std::sync::Arc;
 

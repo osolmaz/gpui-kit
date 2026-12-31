@@ -292,6 +292,7 @@ impl TextSelectionRegistration {
     /// [`TextSelectionEvent::AutoScroll`]. Drag auto-scroll then drives it
     /// directly, measured against its own bounds, instead of synthesizing a
     /// wheel event for the nearest scrollable ancestor.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn with_self_scroll(mut self, self_scroll: bool) -> Self {
         self.self_scroll = self_scroll;
         self
@@ -317,6 +318,7 @@ impl TextSelectionRegistration {
 
     /// Uses the order of the TextViews in a complete painted frame. A cached
     /// view keeps that order while only some of its siblings paint again.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn in_paint_order(mut self) -> Self {
         self.paint_order = true;
         self
@@ -388,6 +390,7 @@ pub struct TextSelectionRun {
 }
 
 #[derive(Clone, Copy)]
+#[cfg_attr(not(feature = "text-view"), allow(dead_code))]
 enum TripleClickSelection {
     LogicalLine,
     Paragraph,
@@ -414,6 +417,7 @@ impl TextSelectionRun {
 
     /// Uses TextView's triple-click boundary: the whole paragraph, or the
     /// laid-out row when this run is one piece of an inline flow.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) const fn with_paragraph(mut self, row: Option<Bounds<Pixels>>) -> Self {
         self.triple_click = match row {
             Some(row) => TripleClickSelection::Row(row),
@@ -1399,6 +1403,7 @@ impl TextSelectionHandle {
     }
 
     /// Records the anchor cell during prepaint, before any participant paints.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn record_table_cell(&self, bounds: Bounds<Pixels>, cx: &App) {
         let Some(state) = self.window_selection(cx) else {
             return;
@@ -1422,6 +1427,7 @@ impl TextSelectionHandle {
     }
 
     /// The current gesture's anchor cell, shared only by participants in its window.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn table_cell_selection(&self, cx: &App) -> Option<Bounds<Pixels>> {
         let state = self.window_selection(cx)?;
         let state = state.read(cx);
@@ -1433,6 +1439,7 @@ impl TextSelectionHandle {
     }
 
     /// Retires an anchor projection when its participant replaces its content.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn clear_table_cell_selection(&self, cx: &App) {
         if let Some(state) = self.window_selection(cx) {
             let state = state.read(cx);
@@ -1446,6 +1453,7 @@ impl TextSelectionHandle {
         }
     }
 
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     fn window_selection(&self, cx: &App) -> Option<Entity<WindowSelectionState>> {
         self.0
             .read(cx)
@@ -1522,6 +1530,7 @@ impl TextSelectionHandle {
     }
 
     // Rich text renders its own selection; retain geometry only for word hit testing.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn set_hit_test_runs(&self, runs: &[TextSelectionRun], cx: &mut App) {
         *self.0.read(cx).runs.borrow_mut() = runs.to_vec();
     }
@@ -1530,6 +1539,7 @@ impl TextSelectionHandle {
     /// selected for itself, from the caret `start` to the caret `end` in
     /// window coordinates, extend the selection by the same unit through the
     /// window selection, as a shift-click after it does.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn hold_multi_click(
         &self,
         start: Bounds<Pixels>,

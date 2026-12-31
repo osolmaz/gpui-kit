@@ -7,8 +7,11 @@ use std::{
 #[cfg(target_family = "wasm")]
 use web_time::Instant;
 
-use gpui::{App, Bounds, Entity, Global, OwnedMenu, Pixels, Point};
+#[cfg(feature = "text-view")]
+use gpui::Entity;
+use gpui::{App, Bounds, Global, OwnedMenu, Pixels, Point};
 
+#[cfg(feature = "text-view")]
 use crate::text::TextViewState;
 
 /// Holds the deferred interaction context open for as long as it is alive.
@@ -26,8 +29,10 @@ pub struct GlobalState {
     /// The text views being prepainted or painted, innermost last. Kept
     /// apart from what views read of this global: pushing and popping as
     /// they draw is not a change of it.
+    #[cfg(feature = "text-view")]
     text_view_state_stack: RefCell<Vec<Entity<TextViewState>>>,
     /// The table cells being prepainted or painted, innermost last.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     table_cell_stack: RefCell<Vec<Bounds<Pixels>>>,
     /// When a finger last went down. A tap reaches controls as a mouse press;
     /// this is how they tell it from one.
@@ -42,6 +47,7 @@ impl GlobalState {
             app_menus: Vec::new(),
             deferred_popovers: Vec::new(),
             suppress_text_selection: false,
+            #[cfg(feature = "text-view")]
             text_view_state_stack: RefCell::new(Vec::new()),
             table_cell_stack: RefCell::new(Vec::new()),
             last_touch: None,
@@ -100,28 +106,34 @@ impl GlobalState {
         cx.global_mut::<Self>()
     }
 
+    #[cfg(feature = "text-view")]
     pub(crate) fn text_view_state(&self) -> Option<Entity<TextViewState>> {
         self.text_view_state_stack.borrow().last().cloned()
     }
 
+    #[cfg(feature = "text-view")]
     pub(crate) fn push_text_view_state(&self, state: Entity<TextViewState>) {
         self.text_view_state_stack.borrow_mut().push(state);
     }
 
+    #[cfg(feature = "text-view")]
     pub(crate) fn pop_text_view_state(&self) {
         self.text_view_state_stack.borrow_mut().pop();
     }
 
     /// Enters the table cell being prepainted or painted.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn push_table_cell(&self, bounds: Bounds<Pixels>) {
         self.table_cell_stack.borrow_mut().push(bounds);
     }
 
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn pop_table_cell(&self) {
         self.table_cell_stack.borrow_mut().pop();
     }
 
     /// The table cell being prepainted or painted, if any.
+    #[cfg_attr(not(feature = "text-view"), allow(dead_code))]
     pub(crate) fn table_cell(&self) -> Option<Bounds<Pixels>> {
         self.table_cell_stack.borrow().last().copied()
     }
@@ -184,6 +196,7 @@ impl GlobalState {
 }
 
 /// Confines a selection to its anchor cell and excludes text in other cells.
+#[cfg_attr(not(feature = "text-view"), allow(dead_code))]
 pub(crate) fn confine_to_cell(
     anchor_cell: Option<(Point<Pixels>, Bounds<Pixels>)>,
     painting: Option<Bounds<Pixels>>,

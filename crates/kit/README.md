@@ -22,8 +22,11 @@ explicitly enable the backend and layers you use:
 
 ```toml
 [dependencies]
-gpui-kit = { version = "0.12", default-features = false, features = ["gpui-fast", "component", "assets", "x11"] }
+gpui-kit = { version = "0.12", default-features = false, features = ["gpui-fast", "component", "assets", "x11", "regex", "text-view"] }
 ```
+
+Leave out `text-view` to build without the rich text view and its Markdown and HTML
+parsers, and `regex` to build without regular expressions in inputs.
 
 Cargo features are additive: upstream packages still compile if any dependency
 in the graph enables `gpui-pre`. Kit exposes Fast types when `gpui-fast` is enabled.

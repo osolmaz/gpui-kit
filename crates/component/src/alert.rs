@@ -4,14 +4,16 @@ use std::rc::Rc;
 use gpui::{
     App, ClickEvent, ElementId, Empty, Hsla, InteractiveElement, IntoElement, ParentElement as _,
     RenderOnce, Role, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window,
-    div, prelude::FluentBuilder as _, px, rems, transparent_white,
+    div, prelude::FluentBuilder as _, px, transparent_white,
 };
 
+#[cfg(feature = "text-view")]
+use crate::text::TextViewStyle;
 use crate::{
     ActiveTheme as _, Colorize, Icon, IconName, Sizable, Size, StyledExt,
     button::{Button, ButtonVariants as _},
     h_flex,
-    text::{Text, TextViewStyle},
+    text::Text,
 };
 
 /// The variant of the [`Alert`].
@@ -249,9 +251,12 @@ impl RenderOnce for Alert {
                                     .aria_value(text.clone())
                                     .child(text)
                                     .into_any_element(),
+                                #[cfg(feature = "text-view")]
                                 message => message
-                                    .style(TextViewStyle::default().paragraph_gap(rems(0.2)))
+                                    .style(TextViewStyle::default().paragraph_gap(gpui::rems(0.2)))
                                     .into_any_element(),
+                                #[cfg(not(feature = "text-view"))]
+                                message => message.into_any_element(),
                             }),
                     ),
             )

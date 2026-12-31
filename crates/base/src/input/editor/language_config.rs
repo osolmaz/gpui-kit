@@ -1,7 +1,9 @@
 //! Language-specific bracket pairing and indentation rules.
 
 use gpui::SharedString;
+#[cfg(feature = "regex")]
 use regex::Regex;
+#[cfg(feature = "regex")]
 use std::sync::Arc;
 
 use super::SyntaxContext;
@@ -52,6 +54,7 @@ impl AutoClosingPair {
 /// Patterns are compiled by the caller, so invalid expressions are reported at setup.
 /// Applied on Enter: increase matches text before the caret; decrease matches text
 /// after it. This does not reformat existing lines or indentation on paste.
+#[cfg(feature = "regex")]
 #[derive(Debug, Clone, Default)]
 #[non_exhaustive]
 pub struct IndentationRules {
@@ -59,6 +62,7 @@ pub struct IndentationRules {
     pub decrease_indent_pattern: Option<Arc<Regex>>,
 }
 
+#[cfg(feature = "regex")]
 impl IndentationRules {
     pub fn new(increase: Regex, decrease: Regex) -> Self {
         Self {
@@ -82,6 +86,7 @@ pub struct LanguageConfig {
     pub auto_closing_pairs: Option<Vec<AutoClosingPair>>,
     /// Automatic insertion is allowed before these characters, whitespace, or EOF.
     pub auto_close_before: SharedString,
+    #[cfg(feature = "regex")]
     pub indentation_rules: Option<IndentationRules>,
 }
 
@@ -111,6 +116,7 @@ impl Default for LanguageConfig {
             brackets,
             auto_closing_pairs: Some(pairs),
             auto_close_before: ";:.,=}])>".into(),
+            #[cfg(feature = "regex")]
             indentation_rules: None,
         }
     }
@@ -129,6 +135,7 @@ impl LanguageConfig {
         self.auto_close_before = characters.into();
         self
     }
+    #[cfg(feature = "regex")]
     pub fn indentation_rules(mut self, rules: IndentationRules) -> Self {
         self.indentation_rules = Some(rules);
         self
@@ -152,23 +159,31 @@ impl LanguageConfig {
     }
 
     pub(crate) fn opens_indent(&self, text: &str) -> bool {
-        self.indentation_rules
+        #[cfg(feature = "regex")]
+        if let Some(pattern) = self
+            .indentation_rules
             .as_ref()
             .and_then(|r| r.increase_indent_pattern.as_ref())
-            .map_or_else(
-                || {
-                    self.brackets
-                        .iter()
-                        .any(|p| !p.open.is_empty() && text.trim_end().ends_with(p.open.as_ref()))
-                },
-                |r| r.is_match(text),
-            )
+        {
+            return pattern.is_match(text);
+        }
+        self.brackets
+            .iter()
+            .any(|p| !p.open.is_empty() && text.trim_end().ends_with(p.open.as_ref()))
     }
 
+    #[cfg(feature = "regex")]
     pub(crate) fn closes_indent(&self, text: &str) -> bool {
         self.indentation_rules
             .as_ref()
             .and_then(|r| r.decrease_indent_pattern.as_ref())
             .is_some_and(|r| r.is_match(text))
+    }
+
+    /// Only an indentation pattern closes an indent, and without the `regex`
+    /// feature a language has none.
+    #[cfg(not(feature = "regex"))]
+    pub(crate) fn closes_indent(&self, _text: &str) -> bool {
+        false
     }
 }

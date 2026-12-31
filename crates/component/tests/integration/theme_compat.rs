@@ -1,5 +1,6 @@
 use gpui_component::theme::{ThemeConfig, ThemeConfigColors, ThemeMode};
 
+#[cfg(feature = "text-view")]
 #[test]
 fn legacy_text_view_style_struct_literal_shape_is_unchanged() {
     use gpui_component::text::TextViewStyle;

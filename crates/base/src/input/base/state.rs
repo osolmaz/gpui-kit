@@ -549,6 +549,7 @@ pub struct InputBaseState<M: InputModeKind> {
     pub(super) show_whitespaces: bool,
     /// This flag tells the renderer to prefer the end of the current visual line.
     pub(crate) cursor_line_end_affinity: bool,
+    #[cfg(feature = "regex")]
     pub(super) pattern: Option<regex::Regex>,
     pub(super) validate: Option<Box<dyn Fn(&str, &mut App) -> bool + 'static>>,
     /// The step strategy for [`super::NumberInput`] to increment/decrement.
@@ -1116,6 +1117,7 @@ impl<M: InputModeKind> InputBaseState<M> {
             autocapitalize: None,
             show_whitespaces: false,
             loading: false,
+            #[cfg(feature = "regex")]
             pattern: None,
             validate: None,
             number_step: Some(NumberStep::Fixed(1.)),
@@ -5019,15 +5021,14 @@ impl<M: InputModeKind> InputBaseState<M> {
             }
         }
 
-        if !self.mask_pattern.is_valid(new_text) {
+        #[cfg(feature = "regex")]
+        if let Some(pattern) = &self.pattern
+            && !pattern.is_match(new_text)
+        {
             return false;
         }
 
-        let Some(pattern) = &self.pattern else {
-            return true;
-        };
-
-        pattern.is_match(new_text)
+        self.mask_pattern.is_valid(new_text)
     }
 
     /// Set the mask pattern for formatting the input text.
@@ -15857,12 +15858,14 @@ impl InputBaseState<crate::input::InputMode> {
     }
 
     /// Set the regular expression pattern of the input field.
+    #[cfg(feature = "regex")]
     pub fn pattern(mut self, pattern: regex::Regex) -> Self {
         self.pattern = Some(pattern);
         self
     }
 
     /// Set the regular expression pattern of the input field with reference.
+    #[cfg(feature = "regex")]
     pub fn set_pattern(
         &mut self,
         pattern: regex::Regex,

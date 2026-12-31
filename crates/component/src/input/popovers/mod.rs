@@ -10,16 +10,33 @@ pub(crate) use completion_menu::*;
 pub(crate) use diagnostic_popover::*;
 pub(crate) use hover_popover::*;
 
+#[cfg(not(feature = "text-view"))]
+use gpui::ParentElement as _;
 use gpui::{
-    App, Div, ElementId, InteractiveElement as _, SharedString, Stateful, StyleRefinement,
-    Styled as _, Window, div, rems,
+    App, Div, ElementId, InteractiveElement as _, SharedString, Stateful, Styled as _, Window, div,
 };
+#[cfg(feature = "text-view")]
+use gpui::{StyleRefinement, rems};
 
+use crate::ThemeStyled as _;
+#[cfg(feature = "text-view")]
 use crate::{
-    ActiveTheme, ThemeStyled as _,
+    ActiveTheme,
     text::{TextView, TextViewStyle},
 };
 
+/// Without the rich text view, the Markdown source shows as plain text.
+#[cfg(not(feature = "text-view"))]
+pub(super) fn render_markdown(
+    id: impl Into<ElementId>,
+    markdown: impl Into<SharedString>,
+    _: &mut Window,
+    _: &mut App,
+) -> Stateful<Div> {
+    div().id(id).child(markdown.into())
+}
+
+#[cfg(feature = "text-view")]
 pub(super) fn render_markdown(
     id: impl Into<ElementId>,
     markdown: impl Into<SharedString>,

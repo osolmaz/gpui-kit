@@ -19,8 +19,12 @@ use crate::{
 
 const CONTEXT: &str = "ColorPicker";
 
-/// The hex values this picker's text field accepts while being typed.
-const HEX_PATTERN: &str = r"^#[0-9a-fA-F]{0,8}$";
+/// Whether this picker's text field accepts `text` while it is being typed:
+/// a `#` and up to eight hex digits.
+fn is_hex_prefix(text: &str) -> bool {
+    text.strip_prefix('#')
+        .is_some_and(|digits| digits.len() <= 8 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
+}
 
 pub(crate) fn init(cx: &mut App) {
     cx.bind_keys([
@@ -191,8 +195,8 @@ pub struct ColorPickerState {
 impl ColorPickerState {
     /// Creates an empty, closed picker.
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let hex_input = cx
-            .new(|cx| InputState::new(window, cx).pattern(regex::Regex::new(HEX_PATTERN).unwrap()));
+        let hex_input =
+            cx.new(|cx| InputState::new(window, cx).validate(|text, _| is_hex_prefix(text)));
         let sliders = HslaSliders::new(cx);
 
         let mut subscriptions = vec![cx.subscribe_in(
@@ -792,6 +796,16 @@ mod tests {
     use super::*;
     use gpui::{Element as _, TestAppContext, accesskit, hsla, px};
     use std::{cell::RefCell, rc::Rc};
+
+    #[test]
+    fn hex_field_accepts_a_hash_and_up_to_eight_hex_digits() {
+        for accepted in ["#", "#0", "#fA9", "#00ff00", "#0000ff80"] {
+            assert!(is_hex_prefix(accepted), "{accepted}");
+        }
+        for refused in ["", "0", "ff00ff", "#g", "#00ff00ff0", "# 0", "##0", "#0\n"] {
+            assert!(!is_hex_prefix(refused), "{refused:?}");
+        }
+    }
 
     struct DisabledProbe {
         nodes: Rc<RefCell<Vec<(bool, Role, accesskit::Node)>>>,
