@@ -16,7 +16,7 @@ edition.workspace = true
 workspace = true
 
 [features]
-default = ["gpui-pre", "component", "assets", "x11", "web-threads", "regex", "text-view"]
+default = ["gpui-pre", "component", "assets", "x11", "web-threads", "code-editor", "regex", "text-view"]
 # The default engine, Zed's GPUI through the `gpui-pre` crates. Turn default
 # features off and enable `gpui-fast` instead to build without it.
 gpui-pre = ["dep:gpui", "gpui-fast?/windows-manifest-provided-by-host", "dep:gpui_platform", "dep:gpui_web", "gpui-base/gpui-pre", "gpui-component?/gpui-pre", "gpui-kit-assets?/gpui-pre"]
@@ -29,6 +29,8 @@ web-threads = ["gpui_platform?/multithreaded", "gpui_web?/multithreaded", "gpui-
 gpui-fast = ["dep:gpui-fast", "dep:gpui-fast-platform", "dep:gpui-fast-web", "gpui-base/gpui-fast", "gpui-component?/gpui-fast", "gpui-kit-assets?/gpui-fast"]
 # The styled component library, `gpui_kit::component`. Initializes `gpui-base` too.
 component = ["dep:gpui-component"]
+# The code editor of `gpui-component`, `input::Editor`.
+code-editor = ["gpui-component?/code-editor"]
 # Regular expressions in inputs and the indentation patterns of the code
 # editor's languages, in `gpui-base` and `gpui-component`.
 regex = ["gpui-base/regex", "gpui-component?/regex"]

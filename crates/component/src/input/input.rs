@@ -18,6 +18,7 @@ use crate::{IconName, Size};
 use crate::{RoleOverride, Selectable, StyledExt, h_flex};
 use crate::{Sizable, StyleSized};
 use gpui_base::InputBase as BaseInput;
+#[cfg(feature = "code-editor")]
 use gpui_base::input::Editor as BaseEditor;
 use gpui_base::input::InputContextMenuCapabilities;
 use gpui_base::{LayoutDirection, LogicalStyledExt as _};
@@ -371,6 +372,7 @@ impl Input {
         }
     }
 
+    #[cfg(feature = "code-editor")]
     pub(crate) fn gutter_style(mut self, style: GutterStyle) -> Self {
         self.gutter_style = style;
         self
@@ -646,12 +648,14 @@ impl Input {
     /// This method must after the refine_style.
     fn render_editor(
         input_state: TextInputState,
+        #[cfg_attr(not(feature = "code-editor"), expect(unused_variables))]
         gutter_style: GutterStyle,
         search_panel: Option<AnyElement>,
         _: &Window,
     ) -> impl IntoElement {
         v_flex().size_full().children(search_panel).child(
             div().relative().flex_1().child(match input_state {
+                #[cfg(feature = "code-editor")]
                 TextInputState::Editor(state) => BaseEditor::new(&state)
                     .with_line_number_renderer(gutter_style)
                     .into_any_element(),
@@ -1551,6 +1555,7 @@ mod tests {
         )));
     }
 
+    #[cfg(feature = "code-editor")]
     #[gpui::test]
     fn focused_input_registry_tracks_focus_and_blur(cx: &mut gpui::TestAppContext) {
         use crate::{Root, WindowExt as _};

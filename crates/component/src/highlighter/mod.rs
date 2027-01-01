@@ -5,7 +5,9 @@ pub use gpui_base::input::{
 };
 pub(crate) use language_name::language_name;
 
+#[cfg(feature = "code-editor")]
 mod diagnostic_styles;
+#[cfg(feature = "code-editor")]
 pub(crate) use diagnostic_styles::*;
 
 #[cfg(feature = "tree-sitter")]

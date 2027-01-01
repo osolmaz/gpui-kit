@@ -13,6 +13,7 @@ mod list_popup;
 mod number_input;
 mod otp_input;
 mod overlay;
+#[cfg(feature = "code-editor")]
 pub(crate) mod popovers;
 mod search;
 mod syntax_context;
@@ -49,11 +50,13 @@ pub use gpui_base::input::{
 pub use gpui_base::input::{CorrectSpelling, LearnSpelling, Misspelling, SpellChecker};
 pub use gpui_base::input::{EditorMode, InputMode, InputModeKind, TextareaMode};
 pub use gutter_style::GutterStyle;
+#[cfg(feature = "code-editor")]
 #[doc(hidden)]
 mod editor;
 mod group;
 mod state;
 mod textarea;
+#[cfg(feature = "code-editor")]
 pub use editor::Editor;
 #[cfg(feature = "regex")]
 pub use gpui_base::input::IndentationRules;

@@ -1,14 +1,14 @@
 use std::collections::HashMap;
+#[cfg(feature = "code-editor")]
 use std::rc::Rc;
 
 use gpui::{AnyElement, App, Entity, EntityId, Global, IntoElement, WeakEntity, Window};
 use ropey::Rope;
 
-use super::{
-    InputBaseState, InputModeKind,
-    popovers::{CodeActionMenu, CompletionMenu, DiagnosticPopover, HoverPopover},
-    search::SearchPanel,
-};
+#[cfg(feature = "code-editor")]
+use super::popovers::{CodeActionMenu, CompletionMenu, DiagnosticPopover, HoverPopover};
+use super::{InputBaseState, InputModeKind, search::SearchPanel};
+#[cfg(feature = "code-editor")]
 use gpui_base::input::CompletionHighlighter;
 
 struct InputOverlayRegistry<M: OverlayMode> {
@@ -55,15 +55,21 @@ struct SearchSignature {
 /// with its own documentation. The engine bumps a revision when it swaps the
 /// content, and the popovers are keyed by cheap identity instead — a revision,
 /// an `Rc` pointer, or a range.
+#[cfg(feature = "code-editor")]
 #[derive(PartialEq, Eq, Default)]
 struct OverlaySignature {
     open: bool,
     revision: u64,
 }
 
+/// No mode builds language-feature popovers without the code editor.
+#[cfg(not(feature = "code-editor"))]
+pub(crate) enum LspOverlays {}
+
 /// The popovers driven by language features: completion, code actions, hover
 /// and diagnostics. They belong to a code editor, so they are built and synced
 /// by [`OverlayMode`], where the state's kind is concrete.
+#[cfg(feature = "code-editor")]
 pub(crate) struct LspOverlays {
     completion: Entity<CompletionMenu>,
     code_actions: Entity<CodeActionMenu>,
@@ -80,11 +86,41 @@ pub(crate) struct LspOverlays {
     completion_highlight: Option<Rc<CompletionHighlighter>>,
 }
 
+impl LspOverlays {
+    #[cfg(not(feature = "code-editor"))]
+    fn open_popovers(&self, _: &LspSnapshot) -> Vec<AnyElement> {
+        match *self {}
+    }
+
+    #[cfg(feature = "code-editor")]
+    fn open_popovers(&self, snapshot: &LspSnapshot) -> Vec<AnyElement> {
+        let mut popovers = Vec::with_capacity(4);
+        if snapshot.completion.open {
+            popovers.push(self.completion.clone().into_any_element());
+        }
+        if snapshot.code_action.open {
+            popovers.push(self.code_actions.clone().into_any_element());
+        }
+        if let Some(hover) = self.hover.as_ref() {
+            popovers.push(hover.clone().into_any_element());
+        }
+        if let Some(diagnostic) = self.diagnostic.as_ref() {
+            popovers.push(diagnostic.clone().into_any_element());
+        }
+        popovers
+    }
+}
+
+/// No mode reads language-feature state without the code editor.
+#[cfg(not(feature = "code-editor"))]
+pub(crate) enum LspSnapshot {}
+
 /// What the state read out of the engine for one sync pass.
 ///
 /// Deliberately free of content: only what is needed to decide whether a
 /// popover is shown and whether it changed. The content is read from the state
 /// again, on the frames where it actually did.
+#[cfg(feature = "code-editor")]
 pub(crate) struct LspSnapshot {
     completion: OverlaySignature,
     completion_start: Option<usize>,
@@ -95,6 +131,12 @@ pub(crate) struct LspSnapshot {
 }
 
 impl LspSnapshot {
+    #[cfg(not(feature = "code-editor"))]
+    fn has_overlay(&self) -> bool {
+        match *self {}
+    }
+
+    #[cfg(feature = "code-editor")]
     fn has_overlay(&self) -> bool {
         self.completion.open
             || self.code_action.open
@@ -141,6 +183,7 @@ pub(crate) trait OverlayMode: InputModeKind + Sized {
 impl OverlayMode for crate::input::InputMode {}
 impl OverlayMode for crate::input::TextareaMode {}
 
+#[cfg(feature = "code-editor")]
 impl OverlayMode for crate::input::EditorMode {
     fn install_action_handler(state: &Entity<InputBaseState<Self>>, cx: &mut App) {
         let id = state.entity_id();
@@ -300,12 +343,12 @@ pub(super) struct InputOverlays {
 }
 
 impl InputOverlays {
-    #[cfg(test)]
+    #[cfg(all(test, feature = "code-editor"))]
     fn len(&self) -> usize {
         usize::from(self.search.is_some()) + self.floating.len()
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "code-editor"))]
     fn is_empty(&self) -> bool {
         self.search.is_none() && self.floating.is_empty()
     }
@@ -392,21 +435,10 @@ impl<M: OverlayMode> InputOverlayHost<M> {
         }
 
         let search = search_open.then(|| self.search.clone().into_any_element());
-        let mut floating = Vec::with_capacity(4);
-        if let (Some(lsp), Some(snapshot)) = (self.lsp.as_ref(), snapshot.as_ref()) {
-            if snapshot.completion.open {
-                floating.push(lsp.completion.clone().into_any_element());
-            }
-            if snapshot.code_action.open {
-                floating.push(lsp.code_actions.clone().into_any_element());
-            }
-            if let Some(hover) = lsp.hover.as_ref() {
-                floating.push(hover.clone().into_any_element());
-            }
-            if let Some(diagnostic) = lsp.diagnostic.as_ref() {
-                floating.push(diagnostic.clone().into_any_element());
-            }
-        }
+        let floating = match (self.lsp.as_ref(), snapshot.as_ref()) {
+            (Some(lsp), Some(snapshot)) => lsp.open_popovers(snapshot),
+            _ => Vec::new(),
+        };
         InputOverlays { search, floating }
     }
 }
@@ -465,7 +497,7 @@ pub(super) fn replace_panel<M: OverlayMode>(
     Some(host.search.clone())
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "code-editor"))]
 mod tests {
     use super::*;
     use gpui::{AppContext as _, ParentElement, Render, SharedString, Styled, div};

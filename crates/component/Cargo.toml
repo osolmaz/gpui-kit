@@ -15,7 +15,7 @@ edition.workspace = true
 doctest = false
 
 [features]
-default = ["gpui-pre", "regex", "text-view"]
+default = ["code-editor", "gpui-pre", "regex", "text-view"]
 # The default engine, Zed's GPUI through the `gpui-pre` crates. Turn default
 # features off and enable `gpui-fast` instead to build without it.
 gpui-pre = ["dep:gpui", "gpui-fast?/windows-manifest-provided-by-host", "gpui-base/gpui-pre", "gpui-kit-assets/gpui-pre"]
@@ -26,10 +26,14 @@ regex = ["gpui-base/regex", "dep:regex"]
 # Without it, `Text` holds plain strings only and the code editor's popovers
 # show their Markdown as plain text.
 text-view = ["gpui-base/text-view", "dep:markdown"]
+# The code editor, `input::Editor`, with its gutter and its completion, code
+# action, hover and diagnostic popovers. Without it, `Input` and `Textarea`
+# work as before, and an application that shows no source code is smaller.
+code-editor = []
 gpui-fast = ["dep:gpui-fast", "gpui-base/gpui-fast", "gpui-kit-assets/gpui-fast"]
 test-support = ["gpui?/test-support", "gpui-base/test-support", "gpui-fast?/test-support"]
 decimal = ["gpui-base/decimal"]
-inspector = ["gpui_macros/inspector", "gpui?/inspector", "gpui-base/inspector", "gpui-fast?/inspector"]
+inspector = ["code-editor", "gpui_macros/inspector", "gpui?/inspector", "gpui-base/inspector", "gpui-fast?/inspector"]
 tree-sitter = ["dep:tree-sitter", "dep:tree-sitter-json"]
 # Syntax highlighting for Markdown, Input and Diff from syntect and bat's
 # syntax collection: about 200 languages for a few megabytes, against tens for

@@ -145,11 +145,12 @@ skip compiling upstream GPUI, turn default features off and list the ones you us
 
 ```toml
 [dependencies]
-gpui-kit = { version = "0.12", default-features = false, features = ["gpui-fast", "component", "assets", "x11", "regex", "text-view"] }
+gpui-kit = { version = "0.12", default-features = false, features = ["gpui-fast", "component", "assets", "x11", "code-editor", "regex", "text-view"] }
 ```
 
 Leave out `text-view` to build without the rich text view and its Markdown and HTML
-parsers, and `regex` to build without regular expressions in inputs.
+parsers, `regex` to build without regular expressions in inputs, and `code-editor` to
+build without the code editor and its popovers.
 
 Upstream GPUI still compiles if any crate in your graph enables `gpui-pre`, for
 example by depending on a Kit crate with default features. See [Getting Started](https://gpui-kit.com/docs/getting-started)

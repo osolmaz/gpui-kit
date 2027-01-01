@@ -345,6 +345,9 @@ impl Colorize for Hsla {
     }
 }
 
+/// The colors of shadcn/ui, by name and scale. The file holds only the values that are read,
+/// because every application embeds it. Source:
+/// <https://github.com/shadcn-ui/ui/blob/a46eea77a6680fc40cee9fa1f209e77931068f35/apps/v4/public/r/colors/index.json>
 pub(crate) static DEFAULT_COLORS: once_cell::sync::Lazy<ShadcnColors> =
     once_cell::sync::Lazy::new(|| {
         serde_json::from_str(include_str!("./default-colors.json"))

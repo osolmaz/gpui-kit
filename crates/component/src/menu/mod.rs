@@ -10,6 +10,7 @@ pub use app_menu_bar::AppMenuBar;
 pub use context_menu::{ContextMenu, ContextMenuExt, ContextMenuState, ShowContextMenu};
 pub(crate) use context_menu::{KeyboardTrigger, open_from_keyboard};
 pub use dropdown_menu::DropdownMenu;
+#[cfg(feature = "code-editor")]
 pub(crate) use menu_item::MenuItemElement;
 pub use popup_menu::{PopupMenu, PopupMenuItem};
 

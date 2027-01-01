@@ -175,6 +175,7 @@ impl GutterStyle {
     }
 
     /// Applies only explicitly specified properties, including transparent colors.
+    #[cfg(feature = "code-editor")]
     pub(crate) fn apply_overrides(&mut self, overrides: Self) {
         self.gap = overrides.gap.or(self.gap);
         self.line_number_color = overrides.line_number_color.or(self.line_number_color);
@@ -206,7 +207,7 @@ impl GutterStyle {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "code-editor"))]
 mod tests {
     use super::*;
     use gpui::{Styled as _, div, px, rems, rgb};
